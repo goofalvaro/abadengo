@@ -659,12 +659,12 @@ function sypull(c,k,snap){gens();let ch=false;if(!snap.metadata.fromCache)SY.fir
   if((rm._u||0)>(lo._u||0)&&(SY.sig[key]===undefined||SY.sig[key]===syc(lo))){S[k][i]=rm;SY.sig[key]=syc(rm);ch=true}});
  if(ch){sylocal();try{R()}catch(e){}}
  if(!SY.ready&&SYC.every(x=>SY.first[x[0]])){SY.ready=true;sypush()}}
-A.syn=()=>{if(!SY.db||!SY.ready){syset('err','Todavía no hay conexión con la nube.');return}SY.sig={};sypush()};
+A.syn=()=>{if(SY.fb&&!SY.user){syset('login','Primero entra con tu cuenta de Google.');return}if(SY.st=='deny'){syset('deny');return}if(!SY.db||!SY.ready){syset('pend','Conectando con la nube… espera unos segundos y vuelve a probar.');return}SY.sig={};sypush()};
 const FBC={apiKey:"AIzaSyDNJkYkBVaMR2q7m-WXSGzEWOoE_QQa2AQ",authDomain:"abadengo-b4d5d.firebaseapp.com",projectId:"abadengo-b4d5d",storageBucket:"abadengo-b4d5d.firebasestorage.app",messagingSenderId:"1073609705938",appId:"1:1073609705938:web:01884071c7236f03e4600b"},FBV='10.12.2';
 const fbEnc=v=>Array.isArray(v)?v.map(x=>Array.isArray(x)?{__a:fbEnc(x)}:fbEnc(x)):(v&&typeof v=='object')?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fbEnc(x)])):v;
 const fbDec=v=>Array.isArray(v)?v.map(fbDec):(v&&typeof v=='object')?(Array.isArray(v.__a)&&Object.keys(v).length==1?fbDec(v.__a):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fbDec(x)]))):v;
 const fbWrap=fs=>({doc:p=>({set:o=>fs.doc(p).set(fbEnc(o)),delete:()=>fs.doc(p).delete()}),
- collection:c=>({onSnapshot:(f,e)=>fs.collection(c).onSnapshot(sn=>f({metadata:sn.metadata,docChanges:()=>sn.docChanges().map(d=>({type:d.type,doc:{id:d.doc.id,data:()=>fbDec(d.doc.data())}}))}),e)})});
+ collection:c=>({onSnapshot:(f,e)=>fs.collection(c).onSnapshot({includeMetadataChanges:true},sn=>f({metadata:sn.metadata,docChanges:()=>sn.docChanges().map(d=>({type:d.type,doc:{id:d.doc.id,data:()=>fbDec(d.doc.data())}}))}),e)})});
 function syStart(db){SY.db=db;syset('pend','Conectando con la nube…');
  setTimeout(()=>{if(!SY.ready&&SY.st!='deny')syset('err')},10000);
  SYC.forEach(([c,k])=>db.collection(c).onSnapshot(s=>sypull(c,k,s),er=>syset(er&&er.code=='permission-denied'?'deny':'err')))}
